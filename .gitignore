@@ -1,0 +1,13 @@
+# chave de API e dados de projeto nunca entram no repositório
+.env
+projetos/
+saida/
+envio/
+telas/
+__pycache__/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.docx
+*.pdf

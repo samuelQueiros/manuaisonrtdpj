@@ -1,0 +1,23 @@
+{
+  "organizacao": "ONRTDPJ",
+  "fonte": "Calibri",
+  "cores": {
+    "principal": "0A1640",
+    "destaque": "1A3BE0",
+    "legenda": "5A6585",
+    "zebra": "F7F8FB",
+    "linha": "E3E6EF",
+    "dica_fundo": "E9F6FD",
+    "dica_borda": "29A8E0",
+    "atencao_fundo": "FFF6E0",
+    "atencao_borda": "E5A50A"
+  },
+  "suporte": {
+    "texto": "Entre em contato com a equipe de suporte da ONRTDPJ.",
+    "contatos": [
+      ["E-mail", "atendimento@onrtdpj.org.br"],
+      ["WhatsApp", "+55 61 98377-7353"],
+      ["Portal de atendimento", "https://www.rtdbrasil.org.br"]
+    ]
+  }
+}
