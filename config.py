@@ -1,13 +1,21 @@
-"""Caminhos e configurações. Dados e chave ficam fora do OneDrive."""
+"""Caminhos e configurações. Dados e chave ficam fora do OneDrive.
+
+No Windows os dados ficam em %LOCALAPPDATA%\\GeradorManuais. No contêiner (Docker/Portainer)
+GM_PASTA_DADOS aponta para o volume, e as variáveis de ambiente valem mais que o arquivo .env.
+"""
 import json
 import os
 from pathlib import Path
 
 PASTA_APP = Path(__file__).resolve().parent
 PASTA_MODELO = PASTA_APP / "modelo"
-PASTA_DADOS = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GeradorManuais"
+PASTA_DADOS = Path(os.environ.get("GM_PASTA_DADOS")
+                   or Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GeradorManuais")
 PASTA_PROJETOS = PASTA_DADOS / "projetos"
 ARQUIVO_ENV = PASTA_DADOS / ".env"
+
+# Variáveis que podem vir do ambiente (ex.: definidas no Portainer).
+CHAVES_ENV = ("ANTHROPIC_API_KEY", "MODELO_IA", "ESFORCO")
 
 ENV_EXEMPLO = """# Chave criada em console.anthropic.com (conta da empresa)
 ANTHROPIC_API_KEY=
@@ -30,6 +38,9 @@ def ler_env():
             valor = valor.strip().strip('"')
             if valor:
                 valores[chave.strip()] = valor
+    for chave in CHAVES_ENV:
+        if os.environ.get(chave, "").strip():
+            valores[chave] = os.environ[chave].strip()
     return valores
 
 

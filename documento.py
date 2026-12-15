@@ -1,7 +1,13 @@
-"""Monta o Word no padrão visual da ONRTDPJ e converte em PDF pelo Microsoft Word."""
+"""Monta o Word no padrão visual da ONRTDPJ e converte em PDF.
+
+PDF: Microsoft Word no Windows; LibreOffice no Linux/contêiner (ou com GM_PDF=libreoffice).
+"""
 import io
+import os
 import re
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from docx import Document
@@ -155,10 +161,16 @@ class Montador:
         im = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         d.ellipse([0, 0, 199, 199], fill="#" + self.cor["principal"])
-        try:
-            fonte = ImageFont.truetype("calibrib.ttf", 105)
-        except OSError:
-            fonte = ImageFont.load_default(105)
+        fonte = None
+        # Calibri no Windows; Carlito (mesmas medidas) no Linux.
+        for nome in ("calibrib.ttf", "Carlito-Bold.ttf",
+                     "/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf"):
+            try:
+                fonte = ImageFont.truetype(nome, 105)
+                break
+            except OSError:
+                pass
+        fonte = fonte or ImageFont.load_default(105)
         d.text((100, 100), str(numero), font=fonte, fill="white", anchor="mm")
         memoria = io.BytesIO()
         im.save(memoria, "PNG")
@@ -279,10 +291,34 @@ def montar_word(manual, imagens, destino):
     montador.doc.save(destino)
 
 
+def _usar_word():
+    escolha = os.environ.get("GM_PDF", "").lower()
+    if escolha in ("word", "libreoffice"):
+        return escolha == "word"
+    return os.name == "nt"
+
+
 def converter_pdf(docx, pdf):
-    subprocess.run(
-        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-         str(config.PASTA_APP / "word_para_pdf.ps1"),
-         str(Path(docx).resolve()), str(Path(pdf).resolve())],
-        check=True, timeout=300,
-    )
+    docx, pdf = Path(docx).resolve(), Path(pdf).resolve()
+    if _usar_word():
+        subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+             str(config.PASTA_APP / "word_para_pdf.ps1"), str(docx), str(pdf)],
+            check=True, timeout=300,
+        )
+        return
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if not soffice:
+        raise RuntimeError("LibreOffice não encontrado para gerar o PDF.")
+    with tempfile.TemporaryDirectory() as tmp:
+        # Perfil próprio a cada conversão: evita travas de um perfil compartilhado.
+        perfil = Path(tmp, "perfil").as_uri()
+        subprocess.run(
+            [soffice, f"-env:UserInstallation={perfil}", "--headless", "--norestore",
+             "--convert-to", "pdf", "--outdir", tmp, str(docx)],
+            check=True, timeout=300, capture_output=True,
+        )
+        gerado = Path(tmp) / (docx.stem + ".pdf")
+        if not gerado.exists():
+            raise RuntimeError("O LibreOffice não gerou o PDF.")
+        shutil.move(str(gerado), str(pdf))

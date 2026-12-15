@@ -98,7 +98,8 @@ def gerar_manual(conteudo):
     env = config.ler_env()
     chave = env.get("ANTHROPIC_API_KEY")
     if not chave:
-        raise RuntimeError(f"Falta a chave de API. Preencha ANTHROPIC_API_KEY em {config.ARQUIVO_ENV}")
+        raise RuntimeError("Falta a chave de API. Defina ANTHROPIC_API_KEY "
+                           f"(variável de ambiente ou {config.ARQUIVO_ENV}).")
 
     cliente = anthropic.Anthropic(api_key=chave)
     with cliente.beta.messages.stream(

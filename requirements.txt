@@ -1,0 +1,9 @@
+# Versões testadas. O torch (CPU) é instalado à parte no Dockerfile, antes destes.
+anthropic==1.8.0
+pydantic==2.13.5
+python-docx==1.1.2
+Pillow==12.3.0
+openai-whisper==20250625
+fastapi==0.141.1
+uvicorn==0.52.4
+python-multipart==0.0.32

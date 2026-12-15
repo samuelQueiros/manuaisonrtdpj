@@ -1,0 +1,26 @@
+# Stack do Portainer (ou "docker compose up -d --build").
+# Defina as variáveis em Portainer > Stacks > Environment variables (veja stack.env.exemplo).
+services:
+  gerador-manuais:
+    build: .
+    image: gerador-manuais:latest
+    restart: unless-stopped
+    ports:
+      - "${PORTA:-8000}:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?defina ANTHROPIC_API_KEY}
+      APP_USUARIO: ${APP_USUARIO:-admin}
+      APP_SENHA: ${APP_SENHA:?defina APP_SENHA}
+      MODELO_IA: ${MODELO_IA:-claude-opus-5-5}
+      ESFORCO: ${ESFORCO:-high}
+      LIMITE_VIDEO_MB: ${LIMITE_VIDEO_MB:-2048}
+      TZ: America/Sao_Paulo
+    volumes:
+      - dados:/dados
+    deploy:
+      resources:
+        limits:
+          memory: 6g
+
+volumes:
+  dados:

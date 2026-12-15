@@ -20,14 +20,23 @@ def gravar(pasta, dados, nome="projeto.json"):
     (Path(pasta) / nome).write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def preparar(caminho_video, titulo, publico="simples", avisar=print):
+def criar_pasta(titulo):
     config.ler_env()
-    origem = Path(caminho_video)
     base = re.sub(r"[^\w-]+", "-", titulo.lower()).strip("-")[:40] or "manual"
     pasta = config.PASTA_PROJETOS / f"{time.strftime('%Y%m%d-%H%M%S')}-{base}"
     pasta.mkdir(parents=True)
+    return pasta
+
+
+def preparar(caminho_video, titulo, publico="simples", avisar=print, pasta=None):
+    """pasta: já criada por criar_pasta (o site faz isso para acompanhar o andamento)."""
+    origem = Path(caminho_video)
+    pasta = Path(pasta) if pasta else criar_pasta(titulo)
     copia = pasta / ("video" + origem.suffix.lower())
-    shutil.copy2(origem, copia)
+    if origem.resolve().parent == pasta.resolve():
+        origem.replace(copia)  # o envio do site já está na pasta: só renomeia
+    else:
+        shutil.copy2(origem, copia)
 
     avisar("Extraindo as telas...")
     telas = video.extrair_telas(copia, pasta / "telas")

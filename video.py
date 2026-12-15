@@ -1,4 +1,5 @@
-"""Extrai as telas distintas do vídeo e transcreve a fala. Tudo roda no próprio PC."""
+"""Extrai as telas distintas do vídeo e transcreve a fala. Tudo roda na própria máquina."""
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -74,9 +75,10 @@ def _tem_audio(video):
     return bool(saida.stdout.strip())
 
 
-def transcrever(video, modelo="small"):
+def transcrever(video, modelo=None):
     if not _tem_audio(video):
         return []
+    modelo = modelo or os.environ.get("WHISPER_MODELO", "small")
     import whisper  # importação lenta, só quando necessário
 
     resultado = whisper.load_model(modelo).transcribe(str(video), language="pt", fp16=False)
